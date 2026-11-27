@@ -77,6 +77,21 @@ public class HttpHeadersTest extends BaseStripeTest {
   }
 
   @Test
+  public void testWithAdditionalHeaderOverridesExistingHeaderRegardlessOfCase() {
+    for (String existingName :
+        ImmutableList.of("Idempotency-Key", "Stripe-Account", "Content-Type")) {
+      for (String newName :
+          ImmutableList.of(existingName, existingName.toLowerCase(), existingName.toUpperCase())) {
+        HttpHeaders headers =
+            HttpHeaders.of(ImmutableMap.of(existingName, ImmutableList.of("Old value")))
+                .withAdditionalHeader(newName, "New value");
+        assertEquals(ImmutableList.of("New value"), headers.allValues(existingName));
+        assertEquals(1, headers.map().size());
+      }
+    }
+  }
+
+  @Test
   public void testAllValues() {
     HttpHeaders headers = HttpHeaders.of(this.headerMap);
     assertEquals(ImmutableList.of("First value", "Second value"), headers.allValues("Some-Header"));

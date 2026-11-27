@@ -11,6 +11,7 @@ import com.stripe.model.v2.billing.MeterEvent;
 import com.stripe.net.*;
 import com.stripe.net.ApiResource.RequestMethod;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import okhttp3.mockwebserver.MockResponse;
@@ -275,6 +276,25 @@ public class RawRequestTest extends BaseStripeTest {
     assertNotNull(response);
     assertEquals(200, response.code());
     assertTrue(response.body().length() > 0);
+  }
+
+  @Test
+  public void testAdditionalHeadersOverrideDefaultHeadersRegardlessOfCase()
+      throws StripeException, InterruptedException {
+    for (String name : new String[] {"Idempotency-Key", "idempotency-key", "IDEMPOTENCY-KEY"}) {
+      server.enqueue(new MockResponse().setBody("{}"));
+
+      Map<String, String> additionalHeaders = new HashMap<>();
+      additionalHeaders.put(name, "my-key-123");
+      final RawRequestOptions options =
+          RawRequestOptions.builder().setAdditionalHeaders(additionalHeaders).build();
+
+      client.rawRequest(RequestMethod.POST, "/v1/customers", "", options);
+
+      RecordedRequest request = server.takeRequest();
+      assertEquals(
+          Collections.singletonList("my-key-123"), request.getHeaders().values("Idempotency-Key"));
+    }
   }
 
   @Test

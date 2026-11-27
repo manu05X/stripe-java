@@ -78,9 +78,9 @@ public class HttpHeaders {
    */
   public HttpHeaders withAdditionalHeaders(Map<String, List<String>> headerMap) {
     requireNonNull(headerMap);
-    Map<String, List<String>> newHeaderMap = new HashMap<>(this.map());
+    CaseInsensitiveMap<List<String>> newHeaderMap = CaseInsensitiveMap.of(this.headerMap);
     newHeaderMap.putAll(headerMap);
-    return HttpHeaders.of(newHeaderMap);
+    return new HttpHeaders(newHeaderMap);
   }
 
   /**
